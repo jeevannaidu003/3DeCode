@@ -3,6 +3,7 @@ import { hrefCategory, hrefLesson } from '../hooks/useHashRoute'
 import { fireOf, useProgress } from '../store/progress'
 import { AppHeader } from '../components/layout/AppHeader'
 import { Campfire } from '../components/dashboard/Campfire'
+import { SiteFooter } from '../components/layout/SiteFooter'
 
 const FIRE_TEXT = {
   unlit: ['Your fire is not lit', 'Open a lesson today to light it.'],
@@ -109,6 +110,7 @@ export function Dashboard() {
           </div>
         </section>
       </main>
+      <SiteFooter />
     </div>
   )
 }
