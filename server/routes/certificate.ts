@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
-import type { Db } from '../db'
-import { body, HttpError, json, query } from '../http'
-import { authenticate, rateLimit } from '../security'
-import { renderCertificate } from '../certificatePdf'
-import { COURSE_TITLE, CURRICULUM_VERSION, TOTAL_LESSONS } from '../curriculum'
-import { computeStats } from './learning'
+import type { Db } from '../db.js'
+import { body, HttpError, json, query } from '../http.js'
+import { authenticate, rateLimit } from '../security.js'
+import { renderCertificate } from '../certificatePdf.js'
+import { COURSE_TITLE, CURRICULUM_VERSION, TOTAL_LESSONS } from '../curriculum.js'
+import { computeStats } from './learning.js'
 
 /*
  * Certificate policy (see SECURITY.md):

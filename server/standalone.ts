@@ -1,8 +1,8 @@
 import { createServer } from 'node:http'
-import { config } from './config'
-import { getDb, resetDb } from './db'
-import { handle } from './handlers'
-import { log } from './http'
+import { config } from './config.js'
+import { getDb, resetDb } from './db.js'
+import { handle } from './handlers.js'
+import { log } from './http.js'
 
 /** A plain Node server for hosts that run a process (Render, Railway, Fly.io, a VPS). Vercel uses api/[...path].ts instead. */
 const server = createServer(async (req, res) => {

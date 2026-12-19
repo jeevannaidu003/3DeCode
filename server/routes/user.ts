@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { Db } from '../db'
-import { body, HttpError, json, query } from '../http'
-import { authenticate, rateLimit, verifyPassword } from '../security'
+import type { Db } from '../db.js'
+import { body, HttpError, json, query } from '../http.js'
+import { authenticate, rateLimit, verifyPassword } from '../security.js'
 
 const theme = z.enum(['dark', 'light'])
 

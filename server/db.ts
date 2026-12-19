@@ -1,5 +1,5 @@
-import { config } from './config'
-import { MIGRATIONS } from './migrations'
+import { config } from './config.js'
+import { MIGRATIONS } from './migrations.js'
 
 export interface Db {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>

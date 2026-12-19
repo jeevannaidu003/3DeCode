@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, scryptSync, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { config } from './config'
-import type { Db } from './db'
-import { HttpError } from './http'
+import { config } from './config.js'
+import type { Db } from './db.js'
+import { HttpError } from './http.js'
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>
 

@@ -1,5 +1,5 @@
-import { corsHeaders, errorResponse, HttpError, json, log } from './http'
-import { route } from './router'
+import { corsHeaders, errorResponse, HttpError, json, log } from './http.js'
+import { route } from './router.js'
 
 /** Wraps every request with CORS, structured logging and error handling that never leaks internals. */
 export async function handle(req: Request): Promise<Response> {

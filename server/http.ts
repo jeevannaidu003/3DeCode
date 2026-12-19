@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { originAllowed } from './config'
+import { originAllowed } from './config.js'
 
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string, public headers: Record<string, string> = {}) {

@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { Db } from '../db'
-import { body, HttpError, json, query } from '../http'
-import { authenticate } from '../security'
-import { clampTime, settingsRow, upsertSettings } from './user'
+import type { Db } from '../db.js'
+import { body, HttpError, json, query } from '../http.js'
+import { authenticate } from '../security.js'
+import { clampTime, settingsRow, upsertSettings } from './user.js'
 
 const lessonId = z.string().regex(/^[a-z0-9-]{1,100}$/, 'is not a valid lesson id')
 const iso = z.string().datetime()

@@ -1,11 +1,11 @@
-import { getDb } from './db'
-import { HttpError, json } from './http'
-import * as auth from './routes/auth'
-import * as user from './routes/user'
-import * as progress from './routes/progress'
-import * as learning from './routes/learning'
-import * as certificate from './routes/certificate'
-import type { Db } from './db'
+import { getDb } from './db.js'
+import { HttpError, json } from './http.js'
+import * as auth from './routes/auth.js'
+import * as user from './routes/user.js'
+import * as progress from './routes/progress.js'
+import * as learning from './routes/learning.js'
+import * as certificate from './routes/certificate.js'
+import type { Db } from './db.js'
 
 type Handler = (db: Db, req: Request, ...params: string[]) => Promise<Response>
 

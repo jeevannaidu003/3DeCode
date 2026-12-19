@@ -1,7 +1,7 @@
-import type { Db } from '../db'
-import { json } from '../http'
-import { authenticate } from '../security'
-import { CATEGORIES, CURRICULUM_VERSION, LESSON_SET, TOTAL_LESSONS } from '../curriculum'
+import type { Db } from '../db.js'
+import { json } from '../http.js'
+import { authenticate } from '../security.js'
+import { CATEGORIES, CURRICULUM_VERSION, LESSON_SET, TOTAL_LESSONS } from '../curriculum.js'
 
 const pct = (done: number, total: number) => (total === 0 ? 0 : Math.round((done / total) * 1000) / 10)
 

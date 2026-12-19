@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { CURRICULUM_SNAPSHOT } from './curriculum.generated'
+import { CURRICULUM_SNAPSHOT } from './curriculum.generated.js'
 
 /** The official curriculum, as the server sees it. Lesson ids are the single source of truth for completion and certificates. */
 export const COURSE_TITLE = 'DATA STRUCTURES AND ALGORITHMS USING PYTHON'

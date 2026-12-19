@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { Db } from '../db'
-import { body, HttpError, json, query } from '../http'
-import { authenticate, clientIp, dummyHash, hashPassword, rateLimit, sha256, signAccess, startSession, verifyPassword } from '../security'
+import type { Db } from '../db.js'
+import { body, HttpError, json, query } from '../http.js'
+import { authenticate, clientIp, dummyHash, hashPassword, rateLimit, sha256, signAccess, startSession, verifyPassword } from '../security.js'
 
 const username = z.string().trim().regex(/^[A-Za-z0-9_.-]{3,32}$/, 'must be 3 to 32 characters: letters, digits, dot, dash or underscore')
 const COMMON = new Set(['password', '12345678', '123456789', 'qwertyui', 'iloveyou', 'password1', '11111111', 'abcd1234', 'qwerty123'])
