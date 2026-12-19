@@ -1,0 +1,7 @@
+{
+  "appId": "com.decode.app",
+  "appName": "3DeCode",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

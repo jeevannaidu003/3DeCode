@@ -1,0 +1,165 @@
+import ast, json
+def _analyze(code):
+    tree = ast.parse(code)
+    FUNC = (ast.FunctionDef, ast.AsyncFunctionDef)
+    SKIP = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, FUNC)}
+    LINEAR = {"sum", "max", "min", "any", "all", "sorted", "list", "tuple", "set", "reversed", "sort", "index", "count", "remove", "reverse", "copy", "join", "extend", "dict", "deque"}
+    GROW = {"append", "add", "extend", "insert", "appendleft", "update", "push"}
+    COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+    def halves(x):
+        for y in ast.walk(x):
+            if isinstance(y, ast.BinOp) and isinstance(y.op, (ast.FloorDiv, ast.RShift)):
+                return True
+            if isinstance(y, ast.BinOp) and isinstance(y.op, ast.Div) and isinstance(y.right, ast.Constant) and y.right.value == 2:
+                return True
+            if isinstance(y, ast.Name) and y.id in ("mid", "middle"):
+                return True
+        return False
+
+    def log_loop(loop):
+        if not isinstance(loop, ast.While):
+            return False
+        for x in ast.walk(loop):
+            if isinstance(x, ast.AugAssign) and isinstance(x.op, (ast.FloorDiv, ast.RShift, ast.Div, ast.Mult, ast.LShift)) and isinstance(x.value, ast.Constant) and isinstance(x.value.value, (int, float)) and x.value.value >= 2:
+                return True
+            if isinstance(x, ast.Assign) and isinstance(x.value, ast.BinOp) and isinstance(x.value.op, (ast.FloorDiv, ast.RShift)) and isinstance(x.value.right, ast.Constant) and x.value.right.value == 2:
+                return True
+        return False
+
+    def scan(root):
+        best = [(0, 0)]
+        calls = []
+        info = {"grow": 0, "quad": False, "alloc": False, "loops": 0, "sorts": False, "copies": False}
+        def const_bound(s):
+            return s is None or isinstance(s, ast.Constant)
+        def walk(node, lin, log):
+            best.append((lin, log))
+            for ch in ast.iter_child_nodes(node):
+                if isinstance(ch, SKIP):
+                    continue
+                l2, g2 = lin, log
+                if isinstance(ch, (ast.For, ast.AsyncFor)):
+                    l2 += 1
+                    info["loops"] += 1
+                elif isinstance(ch, ast.While):
+                    info["loops"] += 1
+                    if log_loop(ch):
+                        g2 += 1
+                    else:
+                        l2 += 1
+                elif isinstance(ch, COMPS):
+                    l2 += len(ch.generators)
+                    info["loops"] += len(ch.generators)
+                    if not isinstance(ch, ast.GeneratorExp):
+                        info["grow"] += 1
+                        e = getattr(ch, "elt", None)
+                        if isinstance(e, ast.ListComp) or (isinstance(e, ast.BinOp) and isinstance(e.op, ast.Mult) and isinstance(e.left, ast.List)):
+                            info["quad"] = True
+                elif isinstance(ch, (ast.Assign, ast.AugAssign)) and lin + log > 0 and any(isinstance(t, ast.Subscript) for t in (ch.targets if isinstance(ch, ast.Assign) else [ch.target])):
+                    info["grow"] += 1
+                elif isinstance(ch, ast.BinOp) and isinstance(ch.op, ast.Mult) and isinstance(ch.left, ast.List) and not isinstance(ch.right, ast.Constant):
+                    info["alloc"] = True
+                elif isinstance(ch, ast.Call):
+                    f = ch.func
+                    name = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
+                    if name in funcs:
+                        calls.append((name, (lin, log), ch))
+                    if name in GROW and lin + log > 0 or name in GROW and isinstance(f, ast.Attribute):
+                        info["grow"] += 1 if (lin > 0 or True) else 0
+                    if name in LINEAR and not (name in ("min", "max") and (len(ch.args) != 1 or isinstance(ch.args[0], (ast.Tuple, ast.Constant)))):
+                        if name in ("sorted", "sort"):
+                            best.append((lin + 1, log + 1))
+                            info["sorts"] = True
+                        else:
+                            best.append((lin + 1, log))
+                        if name in ("list", "tuple", "set", "copy", "sorted", "dict", "deque"):
+                            info["copies"] = True
+                    if name in ("pop", "insert") and ch.args and isinstance(ch.args[0], ast.Constant) and ch.args[0].value == 0:
+                        best.append((lin + 1, log))
+                elif isinstance(ch, ast.Subscript) and isinstance(ch.slice, ast.Slice) and not (const_bound(ch.slice.lower) and const_bound(ch.slice.upper)):
+                    best.append((lin + 1, log))
+                    info["copies"] = True
+                walk(ch, l2, g2)
+        if isinstance(root, ast.Module):
+            walk(root, 0, 0)
+        else:
+            walk(root, 0, 0)
+        return max(best), calls, info
+
+    scopes = {"<module>": scan(tree)}
+    for name, f in funcs.items():
+        scopes[name] = scan(f)
+
+    rec = {}
+    for name, f in funcs.items():
+        sites = [c for c in scopes[name][1] if c[0] == name]
+        memo = any((isinstance(d, ast.Name) and d.id in ("cache", "lru_cache")) or (isinstance(d, ast.Call) and getattr(d.func, "id", getattr(d.func, "attr", "")) in ("lru_cache", "cache")) or (isinstance(d, ast.Attribute) and d.attr in ("cache", "lru_cache")) for d in f.decorator_list)
+        names = {x.id for x in ast.walk(f) if isinstance(x, ast.Name)} | {a.arg for a in f.args.args}
+        if names & {"memo", "cache", "dp", "seen", "visited", "memoization"}:
+            memo = True
+        half = any(halves(a) for c in sites for a in list(c[2].args) + [k.value for k in c[2].keywords])
+        if sites:
+            rec[name] = {"sites": len(sites), "halving": half, "memo": memo, "args": [a.arg for a in f.args.args][:3]}
+
+    memo_t = {}
+    def T(name, seen=()):
+        if name in memo_t:
+            return memo_t[name]
+        if name in seen:
+            return {"lin": 1, "log": 0, "exp": 0}
+        work, calls, info = scopes[name]
+        lin, log = work
+        exp = 0
+        for callee, (l, g), _n in calls:
+            if callee == name:
+                continue
+            t = T(callee, seen + (name,))
+            if t["exp"]:
+                exp = max(exp, t["exp"])
+            lin, log = max((lin, log), (l + t["lin"], g + t["log"]))
+        r = rec.get(name)
+        if r:
+            if r["memo"]:
+                lin, log = lin + 1, log
+            elif r["sites"] >= 2 and r["halving"]:
+                if lin == 0 and log == 0:
+                    lin = 1
+                else:
+                    log += 1
+            elif r["sites"] >= 2:
+                exp = max(exp, r["sites"])
+            elif r["halving"]:
+                log += 1
+            else:
+                lin += 1
+        res = {"lin": lin, "log": log, "exp": exp}
+        memo_t[name] = res
+        return res
+
+    time = T("<module>")
+    # space
+    growth = any(s[2]["grow"] or s[2]["alloc"] for s in scopes.values())
+    quad = any(s[2]["quad"] for s in scopes.values())
+    copies = any(s[2]["copies"] for s in scopes.values())
+    stack = None
+    if rec:
+        stack = "log" if all(r["halving"] for r in rec.values()) else "lin"
+    return {
+        "time": time,
+        "space": {"quad": quad, "linear": growth or copies, "stack": stack},
+        "functions": sorted(funcs.keys()),
+        "recursive": {k: v for k, v in rec.items()},
+        "loops": sum(s[2]["loops"] for s in scopes.values()),
+        "sorts": any(s[2]["sorts"] for s in scopes.values()),
+    }
+
+_result = None
+try:
+    _result = _analyze(LAB_USER)
+except SyntaxError as e:
+    _result = {"syntax": str(e), "line": e.lineno}
+except Exception as e:
+    _result = {"unknown": type(e).__name__}
+json.dumps(_result)

@@ -1,0 +1,15 @@
+node_modules
+dist
+.vercel
+.netlify
+*.log
+.data
+
+android/app/build
+android/build
+android/.gradle
+
+.env
+.env.local
+.env.*.local
+server-dist

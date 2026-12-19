@@ -1,0 +1,67 @@
+/* 3DeCode design tokens. Colours are space-separated RGB triplets so Tailwind opacity modifiers work. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: 11 18 32;            /* #0B1220 main background */
+  --bg-2: 17 27 46;          /* #111B2E secondary background */
+  --surface: 22 34 56;       /* #162238 surface */
+  --elevated: 28 43 67;      /* #1C2B43 elevated surface */
+  --elevated-2: 36 54 82;
+  --border: 41 59 85;        /* #293B55 */
+  --border-strong: 58 80 112;
+  --t-50: 248 250 252;
+  --t-100: 241 245 249;      /* #F1F5F9 primary text */
+  --t-200: 226 232 240;
+  --t-300: 203 213 225;
+  --t-400: 148 163 184;      /* #94A3B8 secondary text */
+  --t-500: 117 134 158;
+  --t-600: 89 106 131;
+  --brand: 96 169 255;       /* blue used as text/links on dark */
+  --brand-fill: 8 120 232;   /* #0878E8 primary blue (fills, buttons) */
+  --on-brand: 255 255 255;
+  --amber: 245 176 65;
+  --green: 52 211 153;
+  --red: 248 113 113;
+  --violet: 147 160 255;
+  --orange: 251 146 60;
+  --canvas: 11 18 32;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: 245 247 250;         /* #F5F7FA light background */
+  --bg-2: 255 255 255;       /* #FFFFFF panels and cards */
+  --surface: 241 245 249;
+  --elevated: 232 238 246;
+  --elevated-2: 220 228 239;
+  --border: 226 232 240;     /* #E2E8F0 */
+  --border-strong: 203 213 225;
+  --t-50: 11 35 72;          /* #0B2348 navy headings */
+  --t-100: 23 43 77;         /* #172B4D primary text */
+  --t-200: 36 56 90;
+  --t-300: 51 71 102;
+  --t-400: 91 107 130;
+  --t-500: 100 116 139;      /* #64748B secondary text */
+  --t-600: 148 163 184;
+  --brand: 37 99 235;        /* #2563EB secondary blue as text */
+  --brand-fill: 8 120 232;   /* #0878E8 */
+  --on-brand: 255 255 255;
+  --amber: 180 99 9;
+  --green: 21 128 61;
+  --red: 207 38 38;
+  --violet: 91 80 220;
+  --orange: 217 95 10;
+  --canvas: 228 235 244;
+  --shadow: 0 1px 2px rgb(15 35 72 / 0.08), 0 1px 3px rgb(15 35 72 / 0.06);
+}
+
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease, fill 240ms ease, stroke 240ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-anim, html.theme-anim * { transition: none !important; }
+}
+
+:root, :root[data-theme='dark'] { --logo-ink: 226 236 250; }
+:root[data-theme='light'] { --logo-ink: 11 35 72; }
